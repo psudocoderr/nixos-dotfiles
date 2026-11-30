@@ -1,0 +1,63 @@
+# Dev packages for the second laptop (embedded / Zephyr / C++ / AOSP / electronics).
+# Ported from the Arch list in ~/dotfiles/packages, with desktop/theme/LLM tools left out.
+# Import from configuration.nix:  imports = [ ./packages.nix ];
+{ pkgs, ... }:
+
+let
+  user = "lyniks0611"; # change if the username differs on this laptop
+in
+{
+  nixpkgs.config.allowUnfree = true; # unrar, arduino-ide
+
+  environment.systemPackages = with pkgs; [
+    # --- toolchain / build ---
+    gcc gnumake pkg-config autoconf automake libtool # base-devel
+    clang clang-tools cmake
+    rustup
+    jdk
+    python3 python3Packages.pip pipx uv
+    (python3.withPackages (ps: with ps; [ matplotlib scipy jupyterlab notebook ]))
+
+    # --- embedded / electronics ---
+    arduino-cli arduino-ide platformio-core
+    picocom putty
+    libjaylink
+    qemu
+    librecad octave
+
+    # --- needed for the stated use, not on the Arch list ---
+    git-repo android-tools                     # AOSP: repo, adb/fastboot
+    ninja dtc dfu-util gperf ccache            # Zephyr host deps (west comes from the Zephyr venv)
+
+    # --- git / editors ---
+    git gh lazygit
+    neovim vim nano micro
+    bash-language-server lua-language-server
+    vscodium # VS Code without Microsoft's Copilot integration
+
+    # --- CLI utils ---
+    tmux ripgrep fd bat eza jq tree stow tldr glow pandoc
+    htop btop ncdu gdu sysstat strace inotify-tools
+    zoxide atuin
+    rsync rclone sshfs wget aria2
+    _7zz unzip unrar
+
+    # --- hardware / disks (SD cards, flashing) ---
+    usbutils dosfstools gptfdisk gparted exfatprogs ntfs3g mtools hdparm
+
+    # --- network ---
+    nmap tcpdump netcat-openbsd wireguard-tools openvpn
+
+    # --- docs / misc apps ---
+    zathura firefox bitwarden-desktop
+    lazydocker
+  ];
+
+  # Things that are NixOS options instead of packages on Arch.
+  programs.zsh.enable = true;
+  virtualisation.docker.enable = true;
+  services.locate.enable = true; # plocate
+  services.udev.packages = with pkgs; [ nrf-udev platformio-core.udev ]; # adb/fastboot covered by systemd uaccess
+
+  users.users.${user}.extraGroups = [ "dialout" "plugdev" "docker" ];
+}
