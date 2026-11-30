@@ -123,6 +123,7 @@ in
     git gh lazygit
     neovim vim nano micro
     bash-language-server lua-language-server
+    nodejs # Mason installs pyright/jsonls/yamlls/ts_ls via npm
     vscodium # VS Code without Microsoft's Copilot integration (see C/C++ note below)
 
     # --- CLI utils ---
